@@ -37,13 +37,30 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.metric{background:#f4f7fa;border:1px solid var(--line);border-radius:11px;padding:12px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:12px;color:var(--muted)}
 .historytable{width:100%;border-collapse:collapse;font-size:13px}.historytable th,.historytable td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.historytable th{color:var(--muted);font-size:12px}.statuspill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.taken{background:#e5f5ec;color:#17633d}.missed{background:#fff0ef;color:#a93226}.skipped{background:#fff6df;color:#805900}.historyscroll{overflow-x:auto}.lowstock{color:#a93226;font-weight:700}.stockgood{color:#18794e;font-weight:700}.stockactions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stockactions button{min-width:38px}@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}.historytable{min-width:560px}}
+
+.app-nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #17324d0a}
+.navinner{max-width:1050px;margin:auto;padding:8px 14px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
+.navbtn{white-space:nowrap;background:#edf3f7;color:var(--navy);padding:9px 13px;border-radius:9px;font-size:13px}
+.navbtn.active{background:var(--navy);color:#fff}
+.app-page{display:none}.app-page.active{display:block}
+.page-heading{margin:3px 0 12px;color:var(--navy);font-size:21px}
+@media(max-width:650px){.navinner{padding:7px 10px}.navbtn{padding:9px 11px;font-size:12px}.app-nav{top:0}.app-page.active{min-height:55vh}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><h1>My Medicine Planner</h1><p>Edit medicines, doses, schedules and reminders</p></div></header>
+<nav class="app-nav" aria-label="Main sections"><div class="navinner">
+<button class="navbtn active" data-target="reminders">Reminders</button>
+<button class="navbtn" data-target="medicines">Medicines</button>
+<button class="navbtn" data-target="today">Today's checklist</button>
+<button class="navbtn" data-target="inventory">Inventory</button>
+<button class="navbtn" data-target="history">History</button>
+<button class="navbtn" data-target="backup">Backup</button>
+</div></nav>
 <main class="wrap">
 <div class="warning"><b>Medical safety:</b> The starting list is transcribed from your uploaded document, not medically verified. You may edit the record for accuracy, but confirm all medicine names, strengths, doses, frequencies, food instructions and changes with your prescribing clinician or pharmacist. This app does not prescribe or validate treatment.</div>
 
+<section class="app-page" id="page-reminders" data-page="reminders">
 <section class="panel">
 <h2>Reminder settings</h2>
 <p class="muted">Set your preferred clock times only after confirming when each medicine should be taken. These are reminder times, not medical instructions.</p>
@@ -55,11 +72,15 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 <div class="actions" style="margin-top:12px">
 <button class="primary" id="saveSettings">Save reminder times</button>
 <button class="secondary" id="enableNotifications">Enable browser notifications</button>
+<button class="secondary" id="installApp" hidden>Install app</button>
 <button class="secondary" id="exportCalendar">Export calendar reminders (.ics)</button>
 </div>
-<p class="muted" id="status" aria-live="polite">Browser alerts may require this app to remain open. Calendar reminders can be imported into your phone calendar; ensure calendar notifications are enabled.</p>
+<p class="muted" id="status" aria-live="polite">On Android, open this HTTPS site in Chrome and use Install app. If the install button is unavailable, use Chrome menu → Install app / Add to Home screen. Browser alerts may require this app to remain open; calendar reminders can be imported into your phone calendar.</p>
 </section>
 
+
+</section>
+<section class="app-page" id="page-inventory" data-page="inventory">
 <section class="panel" id="inventoryPanel">
 <h2>Medicine inventory</h2>
 <p class="muted">Set the current number of tablets/capsules for each medicine. A low-stock warning appears when the count is below 5. Update stock when you buy or use medicines.</p>
@@ -68,6 +89,9 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 <p class="muted">Inventory is stored on this device. Stock changes are manual; marking a dose as Taken does not automatically deduct tablets because prescribed dose quantities may vary.</p>
 </section>
 
+
+</section>
+<section class="app-page" id="page-medicines" data-page="medicines">
 <div class="toolbar">
 <h2 style="margin:0">Medicine table</h2>
 <div class="actions">
@@ -77,12 +101,18 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 </div>
 <div id="medicineList"></div>
 
+
+</section>
+<section class="app-page" id="page-today" data-page="today">
 <section class="panel">
 <div class="toolbar" style="margin:0 0 8px"><h2 style="margin:0">Today's checklist</h2><span class="tag" id="todayLabel"></span></div>
 <p class="muted">Tick each scheduled dose after taking it. The checklist is stored on this device.</p>
 <div id="checklist"></div>
 </section>
 
+
+</section>
+<section class="app-page" id="page-history" data-page="history">
 <section class="panel" id="historyPanel">
 <h2>Medicine history &amp; adherence</h2>
 <p class="muted">Record each scheduled dose as Taken, Missed or Skipped. A dose remains Pending until you record a status; the app does not automatically assume a missed dose.</p>
@@ -91,6 +121,9 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 <div class="historyscroll" style="margin-top:12px"><table class="historytable"><thead><tr><th>Date &amp; time</th><th>Medicine</th><th>Scheduled slot</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 <p class="muted" id="historyEmpty">No history recorded yet. Use Today's checklist to record dose outcomes.</p>
 </section>
+
+</section>
+<section class="app-page" id="page-backup" data-page="backup">
 <section class="panel">
 <h2>Backup and restore</h2>
 <p class="muted">Export your current medicine list and settings as a JSON backup. Restore it on this device later. Keep the backup private.</p>
@@ -101,8 +134,10 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 <button class="danger" id="resetData">Reset to original list</button>
 </div>
 </section>
+
+</section>
 </main>
-<footer>For install: publish these files on an HTTPS host, open the site in Android Chrome, then choose Install app / Add to Home screen. A local HTML file cannot be installed as a PWA. Notifications from a normal webpage are not guaranteed while closed; use the calendar export for phone-calendar alerts.</footer>
+<footer>Website install: publish on HTTPS and open in Android Chrome, then choose Install app / Add to Home screen. For a standalone Android APK, use the Android project included with this package and build it in Android Studio. Browser notifications are not guaranteed while closed; use calendar export for phone-calendar alerts.</footer>
 
 <dialog id="editor">
 <form id="medicineForm">
@@ -303,7 +338,20 @@ $("exportHistory").onclick=()=>{
  download("medicine-history.csv",csv,"text/csv;charset=utf-8");
 };
 $("clearHistory").onclick=()=>{if(confirm("Delete all recorded medicine history from this device? Export a CSV first if you need a copy.")){saveHistory([]);renderChecklist();renderHistory();}};
+let installPrompt=null;const installButton=$("installApp");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false;});
+installButton.onclick=async()=>{if(!installPrompt){alert("Open this site in Android Chrome, then use the browser menu → Install app / Add to Home screen.");return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;};
+window.addEventListener("appinstalled",()=>{installButton.hidden=true;$("status").textContent="Medicine Planner has been installed.";});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+function showPage(name){
+ document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));
+ document.querySelectorAll('.navbtn').forEach(b=>{const on=b.dataset.target===name;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});
+ try{localStorage.setItem('medPlannerCurrentPage',name);}catch(e){}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.target)));
+showPage(localStorage.getItem('medPlannerCurrentPage')||'reminders');
 render();renderHistory();
 </script>
 </body></html>

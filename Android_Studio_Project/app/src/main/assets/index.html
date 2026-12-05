@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17324d"><meta name="description" content="Editable medicine schedule and reminder app">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>My Medicine Planner</title>
+<style>
+:root{--navy:#17324d;--blue:#246b8f;--bg:#f2f5f9;--line:#dbe3eb;--muted:#64748b;--red:#a93226;--green:#18794e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2937;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(130deg,#17324d,#246b8f);color:#fff;padding:22px 16px}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}h1{font-size:28px;margin:0}header p{margin:5px 0 0;color:#e4edf5}
+main{padding:16px 0 40px}.warning{background:#fff8e8;border:1px solid #efd89c;color:#674d0b;border-radius:13px;padding:12px 14px;margin-bottom:14px}
+.panel,.med{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #17324d08}
+h2{font-size:18px;color:var(--navy);margin:0 0 10px}.muted{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:18px 0 10px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;color:#1d2937;width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+button,.btn{border:0;border-radius:10px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--navy);color:#fff}.secondary{background:#e8eef4;color:var(--navy)}.danger{background:#fff0ef;color:var(--red)}.small{padding:7px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.times,.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.field.full{grid-column:1/-1}.field textarea{min-height:65px}
+.medhead{display:flex;justify-content:space-between;gap:10px}.med h3{font-size:16px;color:var(--navy);margin:0}.detail{font-size:13px;color:var(--muted);margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#edf3f7;color:#36566e}
+.doses{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}.dose{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13px}
+.medfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #edf1f5;padding-top:9px}
+.stat{font-size:13px;color:var(--muted)}.hidden{display:none!important}
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100% - 24px));max-height:90vh;box-shadow:0 15px 60px #0f172a55}
+dialog::backdrop{background:#0f172a88}.modalhead{padding:16px 18px;background:#f7f9fb;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modalbody{padding:16px 18px;overflow:auto}.modalfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.daychecks{display:flex;gap:10px;flex-wrap:wrap}.daychecks label,.inlinecheck{display:flex;align-items:center;gap:5px;font-size:13px}
+.listgroup{margin:10px 0}.listgroup h3{font-size:15px;color:var(--navy)}.checkrow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;margin:auto}
+@media(max-width:650px){.times,.formgrid{grid-template-columns:1fr 1fr}.medhead{display:block}.medhead .tag{display:inline-block;margin-top:6px}}
+@media(max-width:420px){.times,.formgrid{grid-template-columns:1fr}}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.metric{background:#f4f7fa;border:1px solid var(--line);border-radius:11px;padding:12px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:12px;color:var(--muted)}
+.historytable{width:100%;border-collapse:collapse;font-size:13px}.historytable th,.historytable td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.historytable th{color:var(--muted);font-size:12px}.statuspill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.taken{background:#e5f5ec;color:#17633d}.missed{background:#fff0ef;color:#a93226}.skipped{background:#fff6df;color:#805900}.historyscroll{overflow-x:auto}.lowstock{color:#a93226;font-weight:700}.stockgood{color:#18794e;font-weight:700}.stockactions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stockactions button{min-width:38px}@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}.historytable{min-width:560px}}
+
+.app-nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #17324d0a}
+.navinner{max-width:1050px;margin:auto;padding:8px 14px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
+.navbtn{white-space:nowrap;background:#edf3f7;color:var(--navy);padding:9px 13px;border-radius:9px;font-size:13px}
+.navbtn.active{background:var(--navy);color:#fff}
+.app-page{display:none}.app-page.active{display:block}
+.page-heading{margin:3px 0 12px;color:var(--navy);font-size:21px}
+@media(max-width:650px){.navinner{padding:7px 10px}.navbtn{padding:9px 11px;font-size:12px}.app-nav{top:0}.app-page.active{min-height:55vh}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>My Medicine Planner</h1><p>Edit medicines, doses, schedules and reminders</p></div></header>
+<nav class="app-nav" aria-label="Main sections"><div class="navinner">
+<button class="navbtn active" data-target="reminders">Reminders</button>
+<button class="navbtn" data-target="medicines">Medicines</button>
+<button class="navbtn" data-target="today">Today's checklist</button>
+<button class="navbtn" data-target="inventory">Inventory</button>
+<button class="navbtn" data-target="history">History</button>
+<button class="navbtn" data-target="backup">Backup</button>
+</div></nav>
+<main class="wrap">
+<div class="warning"><b>Medical safety:</b> The starting list is transcribed from your uploaded document, not medically verified. You may edit the record for accuracy, but confirm all medicine names, strengths, doses, frequencies, food instructions and changes with your prescribing clinician or pharmacist. This app does not prescribe or validate treatment.</div>
+
+<section class="app-page" id="page-reminders" data-page="reminders">
+<section class="panel">
+<h2>Reminder settings</h2>
+<p class="muted">Set your preferred clock times only after confirming when each medicine should be taken. These are reminder times, not medical instructions.</p>
+<div class="times">
+<div class="field"><label for="tmorning">Morning reminder</label><input type="time" id="tmorning" value="08:00"></div>
+<div class="field"><label for="tafternoon">Afternoon reminder</label><input type="time" id="tafternoon" value="14:00"></div>
+<div class="field"><label for="tnight">Night reminder</label><input type="time" id="tnight" value="20:00"></div>
+</div>
+<div class="actions" style="margin-top:12px">
+<button class="primary" id="saveSettings">Save reminder times</button>
+<button class="secondary" id="enableNotifications">Enable browser notifications</button>
+<button class="secondary" id="installApp" hidden>Install app</button>
+<button class="secondary" id="exportCalendar">Export calendar reminders (.ics)</button>
+</div>
+<p class="muted" id="status" aria-live="polite">On Android, open this HTTPS site in Chrome and use Install app. If the install button is unavailable, use Chrome menu → Install app / Add to Home screen. Browser alerts may require this app to remain open; calendar reminders can be imported into your phone calendar.</p>
+</section>
+
+
+</section>
+<section class="app-page" id="page-inventory" data-page="inventory">
+<section class="panel" id="inventoryPanel">
+<h2>Medicine inventory</h2>
+<p class="muted">Set the current number of tablets/capsules for each medicine. A low-stock warning appears when the count is below 5. Update stock when you buy or use medicines.</p>
+<div id="lowStockAlerts" aria-live="polite"></div>
+<div class="historyscroll"><table class="historytable"><thead><tr><th>Medicine</th><th>Current stock</th><th>Update stock</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+<p class="muted">Inventory is stored on this device. Stock changes are manual; marking a dose as Taken does not automatically deduct tablets because prescribed dose quantities may vary.</p>
+</section>
+
+
+</section>
+<section class="app-page" id="page-medicines" data-page="medicines">
+<div class="toolbar">
+<h2 style="margin:0">Medicine table</h2>
+<div class="actions">
+<input id="search" type="search" placeholder="Search medicines…" style="width:190px">
+<button class="primary" id="addMedicine">+ Add medicine</button>
+</div>
+</div>
+<div id="medicineList"></div>
+
+
+</section>
+<section class="app-page" id="page-today" data-page="today">
+<section class="panel">
+<div class="toolbar" style="margin:0 0 8px"><h2 style="margin:0">Today's checklist</h2><span class="tag" id="todayLabel"></span></div>
+<p class="muted">Tick each scheduled dose after taking it. The checklist is stored on this device.</p>
+<div id="checklist"></div>
+</section>
+
+
+</section>
+<section class="app-page" id="page-history" data-page="history">
+<section class="panel" id="historyPanel">
+<h2>Medicine history &amp; adherence</h2>
+<p class="muted">Record each scheduled dose as Taken, Missed or Skipped. A dose remains Pending until you record a status; the app does not automatically assume a missed dose.</p>
+<div class="metrics"><div class="metric"><b id="monthTaken">0</b><span>Taken this month</span></div><div class="metric"><b id="monthMissed">0</b><span>Marked missed</span></div><div class="metric"><b id="monthRate">—</b><span>Recorded adherence</span></div></div>
+<div class="actions"><button class="secondary" id="exportHistory">Export history (CSV)</button><button class="secondary" id="clearHistory">Clear history</button></div>
+<div class="historyscroll" style="margin-top:12px"><table class="historytable"><thead><tr><th>Date &amp; time</th><th>Medicine</th><th>Scheduled slot</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+<p class="muted" id="historyEmpty">No history recorded yet. Use Today's checklist to record dose outcomes.</p>
+</section>
+
+</section>
+<section class="app-page" id="page-backup" data-page="backup">
+<section class="panel">
+<h2>Backup and restore</h2>
+<p class="muted">Export your current medicine list and settings as a JSON backup. Restore it on this device later. Keep the backup private.</p>
+<div class="actions">
+<button class="secondary" id="exportBackup">Export backup (JSON)</button>
+<button class="secondary" id="importBackup">Import backup (JSON)</button>
+<input type="file" id="backupFile" accept="application/json,.json" class="hidden">
+<button class="danger" id="resetData">Reset to original list</button>
+</div>
+</section>
+
+</section>
+</main>
+<footer>Website install: publish on HTTPS and open in Android Chrome, then choose Install app / Add to Home screen. For a standalone Android APK, use the Android project included with this package and build it in Android Studio. Browser notifications are not guaranteed while closed; use calendar export for phone-calendar alerts.</footer>
+
+<dialog id="editor">
+<form id="medicineForm">
+<div class="modalhead"><b id="dialogTitle">Add medicine</b><button type="button" class="secondary small" id="closeDialog">Close</button></div>
+<div class="modalbody">
+<input type="hidden" id="editId">
+<div class="formgrid">
+<div class="field"><label for="name">Medicine / combination *</label><input id="name" required></div>
+<div class="field"><label for="brand">Tablet / brand name</label><input id="brand"></div>
+<div class="field"><label for="strength">Strength (as written)</label><input id="strength" placeholder="e.g. 500 mg"></div>
+<div class="field"><label for="dose">Dose per scheduled time</label><input id="dose" placeholder="e.g. 1 tablet; confirm"></div>
+<div class="field"><label for="stockCount">Current stock (tablets / units)</label><input id="stockCount" type="number" min="0" step="1" placeholder="Enter current count"></div>
+<div class="field"><label for="frequency">Frequency</label><select id="frequency"><option value="Daily">Daily</option><option value="Selected days">Selected days</option><option value="Weekly">Weekly</option><option value="As needed">As needed</option></select></div>
+<div class="field"><label for="food">Food instruction</label><select id="food"><option value="Not specified">Not specified</option><option value="Before food">Before food</option><option value="After food">After food</option><option value="With food">With food</option><option value="As written: IM (confirm)">As written: IM (confirm)</option><option value="Other / confirm">Other / confirm</option></select></div>
+<div class="field full"><label>Scheduled times of day</label><div class="daychecks">
+<label><input type="checkbox" id="slotMorning"> Morning</label><label><input type="checkbox" id="slotAfternoon"> Afternoon</label><label><input type="checkbox" id="slotNight"> Night</label>
+</div></div>
+<div class="field full"><label>Days of week (used for Selected days / Weekly)</label><div class="daychecks" id="weekdayChecks">
+<label><input type="checkbox" value="1"> Mon</label><label><input type="checkbox" value="2"> Tue</label><label><input type="checkbox" value="3"> Wed</label><label><input type="checkbox" value="4"> Thu</label><label><input type="checkbox" value="5"> Fri</label><label><input type="checkbox" value="6"> Sat</label><label><input type="checkbox" value="0"> Sun</label>
+</div></div>
+<div class="field"><label for="purpose">Purpose / notes</label><input id="purpose"></div>
+<div class="field"><label for="reminderLabel">Reminder label (optional)</label><input id="reminderLabel" placeholder="e.g. after breakfast"></div>
+<div class="field full"><label for="extraNotes">Additional notes / doctor instructions</label><textarea id="extraNotes"></textarea></div>
+<div class="field full"><label class="inlinecheck"><input type="checkbox" id="enabled" checked> Include in reminders (turn off to pause)</label></div>
+</div>
+<p class="muted">Dose and timing fields are editable records only. Do not use this form to change a prescribed dose without clinician confirmation.</p>
+</div>
+<div class="modalfoot"><button type="button" class="danger" id="deleteMedicine">Delete</button><button type="button" class="secondary" id="cancelEdit">Cancel</button><button type="submit" class="primary">Save medicine</button></div>
+</form>
+</dialog>
+
+<script>
+const original=[
+{id:1,name:"Pyrazinamide",brand:"Pyzina",strength:"1000",dose:"1.5 tablets (as written)",frequency:"Selected days",days:[1,3,5],food:"After food",slots:["morning"],purpose:"TB",notes:"Source says M/W/F (1.5 TAB). Confirm strength and dose."},
+{id:2,name:"Rifampicin",brand:"R-cin",strength:"450",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"TB"},
+{id:3,name:"Isoniazid",brand:"Solonex",strength:"300",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"TB"},
+{id:4,name:"Sevelamer",brand:"Sevlaren",strength:"400",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"As written: IM (confirm)",slots:["morning","afternoon","night"],purpose:"Kidney",notes:"Meaning of IM is unclear in source; confirm."},
+{id:5,name:"Silodosine",brand:"Sildo",strength:"8",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["night"],purpose:"Urine"},
+{id:6,name:"Ticagrelor",brand:"Brilinta",strength:"90",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning","night"],purpose:"Blood clot"},
+{id:7,name:"Atorvastatin",brand:"Atorva",strength:"40",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["night"],purpose:"Cholesterol"},
+{id:8,name:"Calcitriol",brand:"Catriol",strength:"0.25",dose:"Not specified",frequency:"Selected days",days:[1,3,5],food:"After food",slots:["night"],purpose:"Calcium"},
+{id:9,name:"Levofloxacin",brand:"Levobact",strength:"500",dose:"Not specified",frequency:"Selected days",days:[1,3,5],food:"After food",slots:["night"],purpose:"TB"},
+{id:10,name:"Rdesidustat",brand:"Rytstat",strength:"50",dose:"Not specified",frequency:"Selected days",days:[1,3,5],food:"After food",slots:["night"],purpose:"Kidney"},
+{id:11,name:"Thyroxine sodium",brand:"Eltroxin",strength:"50",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"Morning (as written)",slots:["morning"],purpose:"Thyroid"},
+{id:12,name:"Shelcal",brand:"Shelcal",strength:"500",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Calcium"},
+{id:13,name:"Aspirin (spelled Asprin in source)",brand:"Ecosprin",strength:"75",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Heart"},
+{id:14,name:"Ranolazine",brand:"Ranolaz",strength:"500",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Heart"},
+{id:15,name:"Flavedon MR",brand:"Flavedon MR",strength:"35",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Heart pump"},
+{id:16,name:"Nitroglycerin",brand:"Nitrocontin",strength:"2.6",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"BP"},
+{id:17,name:"Alprazolam",brand:"Restyl",strength:"0.5",dose:"As prescribed when needed",frequency:"As needed",days:[],food:"Not specified",slots:[],purpose:"Sleeping",notes:"Source says if needed; no recurring reminder."},
+{id:18,name:"Carvedilol",brand:"Cardivas CR",strength:"20",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning","afternoon","night"],purpose:"BP, Heart",notes:"Source note: BP is 140 above."},
+{id:19,name:"Bisotrolol (spelling as written)",brand:"Concor",strength:"1.25",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Kidney"},
+{id:20,name:"Pyridoxine hydrochloride",brand:"Benadon",strength:"40",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Sathu mathirai (as written)"},
+{id:21,name:"Linagliptin",brand:"Linaprode",strength:"5",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning"],purpose:"Sugar"},
+{id:22,name:"Flupirtine maleate / Sneptin Plus / Paracetamol Plus (wording unclear)",brand:"Unclear in source",strength:"Not stated",dose:"Confirm",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning","night"],purpose:"Leg pain",notes:"Exact product and strength unclear. Confirm before relying on reminder."},
+{id:23,name:"Pan 40",brand:"Pan 40",strength:"40",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"Before food",slots:["morning"],purpose:"Vaitherichal (as written)"},
+{id:24,name:"Amodipine (spelling as written)",brand:"Amlong",strength:"5",dose:"Not specified",frequency:"Daily",days:[0,1,2,3,4,5,6],food:"After food",slots:["morning","night"],purpose:"BP",notes:"Source note: BP is 140 above."},
+{id:25,name:"Paracetamol",brand:"Dolo",strength:"650",dose:"As prescribed when needed",frequency:"As needed",days:[],food:"After food",slots:["morning","afternoon","night"],purpose:"Pain",notes:"Source says if needed; no recurring reminder."}
+];
+const DB="medPlannerDataV2";
+let meds=JSON.parse(localStorage.getItem(DB)||"null")||structuredClone(original);
+const $=id=>document.getElementById(id), dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], slotNames={morning:"Morning",afternoon:"Afternoon",night:"Night"};
+function persist(){localStorage.setItem(DB,JSON.stringify(meds));render();}
+function dayKey(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function scheduled(m,day=new Date().getDay()){if(!m.enabled)return false;if(m.frequency==="As needed")return false;if(m.frequency==="Daily")return true;return (m.days||[]).includes(day);}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const q=$("search").value.toLowerCase();$("medicineList").innerHTML="";
+ meds.filter(m=>[m.name,m.brand,m.purpose,m.strength].join(" ").toLowerCase().includes(q)).forEach(m=>{
+  let div=document.createElement("article");div.className="med";
+  let days=m.frequency==="Daily"?"Daily":m.frequency==="As needed"?"As needed":(m.days||[]).map(d=>dayNames[d]).join(", ")||"No days selected";
+  div.innerHTML=`<div class="medhead"><div><h3>${m.id}. ${safe(m.name)}</h3><div class="detail">${safe(m.brand)} · Strength: ${safe(m.strength||"—")} · Dose: ${safe(m.dose||"Not entered")} · ${safe(m.food||"Not specified")}</div><div class="detail">Frequency: ${safe(days)} · Purpose: ${safe(m.purpose||"—")}</div></div><span class="tag">${m.enabled?"Active":"Paused"}</span></div><div class="tags">${(m.slots||[]).map(s=>`<span class="tag">${slotNames[s]}</span>`).join("")}${m.frequency==="As needed"?'<span class="tag">No recurring alert</span>':""}</div>${m.notes?`<p class="muted">${safe(m.notes)}</p>`:""}<div class="medfoot"><span class="stat">${m.reminderLabel?safe(m.reminderLabel):" "}</span><div class="actions"><button class="secondary small" data-edit="${m.id}">Edit</button><button class="secondary small" data-toggle="${m.id}">${m.enabled?"Pause":"Resume"}</button><button class="danger small" data-delete="${m.id}">Delete</button></div></div>`;
+  $("medicineList").append(div);
+ });
+ renderChecklist();
+ renderInventory();
+}
+function renderInventory(){
+ const tracked=meds.filter(m=>m.enabled!==false || m.stockCount!==undefined);
+ const low=tracked.filter(m=>m.stockCount!==undefined && m.stockCount!=="" && Number(m.stockCount)<5 && Number(m.stockCount)>=0);
+ const alertBox=$("lowStockAlerts");
+ alertBox.innerHTML=low.length?`<div class="warning"><b>Low-stock reminder:</b> ${low.map(m=>`${safe(m.name)} (${Number(m.stockCount)} left)`).join("; ")}. Refill planning may be needed.</div>`:'<p class="muted">No low-stock alerts. Enter stock counts in each medicine’s Edit form to start tracking.</p>';
+ const tbody=$("inventoryRows");tbody.innerHTML="";
+ tracked.forEach(m=>{
+  const has=m.stockCount!==undefined && m.stockCount!=="";
+  const count=has?Number(m.stockCount):null;
+  const tr=document.createElement("tr");
+  const status=has?(count<5?'<span class="lowstock">Low stock</span>':'<span class="stockgood">In stock</span>'):'<span class="muted">Not set</span>';
+  tr.innerHTML=`<td><b>${safe(m.name)}</b><div class="muted">${safe(m.brand||"")}</div><div>${status}</div></td><td>${has?count:"—"}</td><td><div class="stockactions"><button class="secondary small" data-stock-minus="${m.id}" ${!has||count<=0?'disabled':''}>−</button><button class="secondary small" data-stock-plus="${m.id}">+</button><button class="secondary small" data-stock-edit="${m.id}">Set</button></div></td>`;
+  tbody.append(tr);
+ });
+}
+function getHistory(){try{return JSON.parse(localStorage.getItem("medDoseHistoryV1")||"[]");}catch(e){return [];}}
+function saveHistory(items){localStorage.setItem("medDoseHistoryV1",JSON.stringify(items));}
+function recordDose(m,slot,status){
+ const h=getHistory(),date=dayKey(),key=`${date}|${m.id}|${slot}`,now=new Date().toISOString();
+ const entry={key,date,medicineId:m.id,medicine:m.name,brand:m.brand||"",slot,status,recordedAt:now};
+ const ix=h.findIndex(x=>x.key===key);if(ix>=0)h[ix]=entry;else h.push(entry);
+ saveHistory(h);renderChecklist();renderHistory();
+}
+function renderChecklist(){
+ $("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+ const el=$("checklist");el.innerHTML="";const hist=getHistory();
+ ["morning","afternoon","night"].forEach(slot=>{
+  let group=document.createElement("div");group.className="listgroup";group.innerHTML=`<h3>${slotNames[slot]}</h3>`;
+  let due=meds.filter(m=>(m.slots||[]).includes(slot)&&scheduled(m));
+  if(!due.length){let p=document.createElement("p");p.className="muted";p.textContent="No scheduled medicines in this time slot.";group.append(p);}
+  due.forEach(m=>{
+   const key=`${dayKey()}|${m.id}|${slot}`,current=hist.find(x=>x.key===key)?.status||"Pending";
+   let row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #edf1f5";
+   let label=document.createElement("div");label.style.flex="1";label.innerHTML=`<b>${safe(m.name)}</b><div class="muted">${safe(m.brand||"")} · ${safe(m.dose||m.strength||"Dose not entered")}</div>`;
+   let controls=document.createElement("div");controls.className="actions";
+   ["Taken","Missed","Skipped"].forEach(status=>{let b=document.createElement("button");b.className=(current===status?"primary":"secondary")+" small";b.textContent=status;b.onclick=()=>recordDose(m,slot,status);controls.append(b);});
+   row.append(label,controls);group.append(row);
+  });el.append(group);
+ });
+}
+function renderHistory(){
+ const h=getHistory().sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt)),now=new Date(),prefix=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+ const month=h.filter(x=>x.date.startsWith(prefix)),taken=month.filter(x=>x.status==="Taken").length,missed=month.filter(x=>x.status==="Missed").length,den=taken+missed;
+ $("monthTaken").textContent=taken;$("monthMissed").textContent=missed;$("monthRate").textContent=den?`${Math.round(taken/den*100)}%`:"—";
+ const tbody=$("historyRows");tbody.innerHTML="";
+ h.slice(0,100).forEach(x=>{let tr=document.createElement("tr"),d=new Date(x.recordedAt),cls=x.status.toLowerCase();tr.innerHTML=`<td>${safe(d.toLocaleString())}</td><td>${safe(x.medicine)}<div class="muted">${safe(x.brand)}</div></td><td>${safe(slotNames[x.slot]||x.slot)}</td><td><span class="statuspill ${cls}">${safe(x.status)}</span></td>`;tbody.append(tr);});
+ $("historyEmpty").classList.toggle("hidden",h.length>0);
+}
+
+function openEditor(m=null){
+ $("medicineForm").reset();$("editId").value=m?.id??"";
+ $("dialogTitle").textContent=m?"Edit medicine":"Add medicine";
+ ["name","brand","strength","dose","frequency","food","purpose","reminderLabel","extraNotes","stockCount"].forEach(k=>$(k).value=m?.[k]??(k==="frequency"?"Daily":k==="food"?"Not specified":""));
+ ["slotMorning","slotAfternoon","slotNight"].forEach((id,i)=>$(id).checked=(m?.slots||[]).includes(["morning","afternoon","night"][i]));
+ $("weekdayChecks").querySelectorAll("input").forEach(cb=>cb.checked=(m?.days||[]).includes(Number(cb.value)));
+ $("enabled").checked=m?.enabled!==false;
+ $("deleteMedicine").classList.toggle("hidden",!m);
+ $("editor").showModal();
+}
+$("addMedicine").onclick=()=>openEditor();
+$("closeDialog").onclick=$("cancelEdit").onclick=()=>$("editor").close();
+$("medicineForm").onsubmit=e=>{
+ e.preventDefault();let id=$("editId").value?Number($("editId").value):Math.max(0,...meds.map(m=>m.id))+1;
+ let slots=["morning","afternoon","night"].filter((s,i)=>[ "slotMorning","slotAfternoon","slotNight"][i]&&$([ "slotMorning","slotAfternoon","slotNight"][i]).checked);
+ let days=[...$("weekdayChecks").querySelectorAll("input:checked")].map(x=>Number(x.value));
+ let old=meds.find(m=>m.id===id)||{};
+ let m={...old,id,name:$("name").value.trim(),brand:$("brand").value.trim(),strength:$("strength").value.trim(),dose:$("dose").value.trim(),stockCount:$("stockCount").value===""?undefined:Math.max(0,Math.floor(Number($("stockCount").value))),frequency:$("frequency").value,food:$("food").value,slots,days,purpose:$("purpose").value.trim(),reminderLabel:$("reminderLabel").value.trim(),notes:$("extraNotes").value.trim(),enabled:$("enabled").checked};
+ if(!m.name){alert("Enter a medicine name.");return;}
+ if(m.frequency==="Selected days"||m.frequency==="Weekly"){if(!days.length){alert("Select at least one day.");return;}}
+ if(m.frequency==="As needed")m.slots=[]; // No automatic recurring reminder for PRN entries.
+ let ix=meds.findIndex(x=>x.id===id);if(ix>=0)meds[ix]=m;else meds.push(m);
+ $("editor").close();persist();
+};
+$("deleteMedicine").onclick=()=>{let id=Number($("editId").value);if(confirm("Delete this medicine from your list?")){meds=meds.filter(m=>m.id!==id);$("editor").close();persist();}};
+$("medicineList").addEventListener("click",e=>{
+ let edit=e.target.dataset.edit,tog=e.target.dataset.toggle,del=e.target.dataset.delete;
+ if(edit)openEditor(meds.find(m=>m.id===Number(edit)));
+ if(tog){let m=meds.find(x=>x.id===Number(tog));m.enabled=!m.enabled;persist();}
+ if(del&&confirm("Delete this medicine?")){meds=meds.filter(m=>m.id!==Number(del));persist();}
+});
+$("inventoryRows").addEventListener("click",e=>{
+ const plus=e.target.dataset.stockPlus,minus=e.target.dataset.stockMinus,edit=e.target.dataset.stockEdit;
+ const id=Number(plus||minus||edit),m=meds.find(x=>x.id===id);if(!m)return;
+ if(edit){const v=prompt(`Set current stock for ${m.name}:`,m.stockCount??"");if(v===null)return;if(v.trim()===""||!Number.isFinite(Number(v))||Number(v)<0||!Number.isInteger(Number(v))){alert("Enter a whole number 0 or greater.");return;}m.stockCount=Number(v);}
+ else {const current=Number(m.stockCount||0);if(minus&&current<=0)return;m.stockCount=current+(plus?1:-1);}
+ persist();
+ if(Number(m.stockCount)<5 && "Notification" in window && Notification.permission==="granted"){
+   try{new Notification("Low medicine stock",{body:`${m.name}: ${m.stockCount} remaining (alert threshold: below 5).`});}catch(e){}
+ }
+});
+$("search").oninput=render;
+["morning","afternoon","night"].forEach(s=>{let v=localStorage.getItem("reminder-"+s);if(v)$("t"+s).value=v;});
+$("saveSettings").onclick=()=>{["morning","afternoon","night"].forEach(s=>localStorage.setItem("reminder-"+s,$("t"+s).value));$("status").textContent="Reminder times saved on this device.";};
+$("enableNotifications").onclick=async()=>{if(!("Notification"in window)){alert("This browser does not support notifications.");return;}let p=await Notification.requestPermission();$("status").textContent=p==="granted"?"Permission granted. Browser alerts are not guaranteed when the app is closed.":"Notifications not enabled. Check browser site permissions.";};
+function icsEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,"\\$&");}
+$("exportCalendar").onclick=()=>{
+ let ev=[];["morning","afternoon","night"].forEach(slot=>{
+  let [hh,mm]=$("t"+slot).value.split(":").map(Number),dt=new Date();dt.setHours(hh,mm,0,0);
+  let due=meds.filter(m=>m.enabled&&m.frequency!=="As needed"&&(m.slots||[]).includes(slot));
+  [true,false].forEach(isDaily=>{
+   let group=due.filter(m=>(m.frequency==="Daily")===isDaily);
+   if(!group.length)return;
+   let date=dt.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+   let rule=isDaily?"FREQ=DAILY":"FREQ=WEEKLY;BYDAY="+[...new Set(group.flatMap(m=>m.days||[]))].sort((a,b)=>[1,2,3,4,5,6,0].indexOf(a)-[1,2,3,4,5,6,0].indexOf(b)).map(d=>["SU","MO","TU","WE","TH","FR","SA"][d]).join(",");
+   let desc=group.map(m=>`${m.name} (${m.brand}) | strength ${m.strength||"not entered"} | dose ${m.dose||"not entered"} | ${m.food||"food instruction not entered"}`).join("\n");
+   ev.push("BEGIN:VEVENT",`UID:${slot}-${isDaily?"daily":"days"}-${Date.now()}-${Math.random().toString(36).slice(2)}@medicine-planner`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")}`,`DTSTART:${date}`,"DURATION:PT10M",`RRULE:${rule}`,`SUMMARY:${icsEscape(slot[0].toUpperCase()+slot.slice(1)+" medicines")}`,`DESCRIPTION:${icsEscape(desc)}`,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Medicine reminder","END:VALARM","END:VEVENT");
+  });
+ });
+ let blob=new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//My Medicine Planner//EN","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar;charset=utf-8"});
+ let a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download="my-medicine-reminders.ics";a.click();URL.revokeObjectURL(u);
+ $("status").textContent="Calendar file exported. Import it into your phone calendar and check that calendar notifications are enabled. Review all entries before importing.";
+};
+$("exportBackup").onclick=()=>download("medicine-backup.json",JSON.stringify({version:3,medicines:meds,times:Object.fromEntries(["morning","afternoon","night"].map(s=>[s,$("t"+s).value]))},null,2),"application/json");
+function download(name,content,type){let b=new Blob([content],{type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+$("importBackup").onclick=()=>$("backupFile").click();
+$("backupFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.medicines))throw Error("Invalid backup");if(!confirm("Replace the current list with the imported backup?"))return;meds=d.medicines;localStorage.setItem(DB,JSON.stringify(meds));if(d.times)Object.entries(d.times).forEach(([s,v])=>{if(["morning","afternoon","night"].includes(s))$("t"+s).value=v;});$("saveSettings").click();render();alert("Backup restored.");}catch(err){alert("Could not read this backup file.");}e.target.value="";};
+$("resetData").onclick=()=>{if(confirm("Reset the medicine list to the original transcription? Your current edits will be lost unless you export a backup first.")){meds=structuredClone(original);persist();}};
+$("exportHistory").onclick=()=>{
+ const rows=[["Date","Recorded at","Medicine","Brand","Slot","Status"],...getHistory().map(x=>[x.date,x.recordedAt,x.medicine,x.brand,slotNames[x.slot]||x.slot,x.status])];
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ download("medicine-history.csv",csv,"text/csv;charset=utf-8");
+};
+$("clearHistory").onclick=()=>{if(confirm("Delete all recorded medicine history from this device? Export a CSV first if you need a copy.")){saveHistory([]);renderChecklist();renderHistory();}};
+let installPrompt=null;const installButton=$("installApp");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false;});
+installButton.onclick=async()=>{if(!installPrompt){alert("Open this site in Android Chrome, then use the browser menu → Install app / Add to Home screen.");return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;};
+window.addEventListener("appinstalled",()=>{installButton.hidden=true;$("status").textContent="Medicine Planner has been installed.";});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+function showPage(name){
+ document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));
+ document.querySelectorAll('.navbtn').forEach(b=>{const on=b.dataset.target===name;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});
+ try{localStorage.setItem('medPlannerCurrentPage',name);}catch(e){}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.target)));
+showPage(localStorage.getItem('medPlannerCurrentPage')||'reminders');
+render();renderHistory();
+</script>
+</body></html>
