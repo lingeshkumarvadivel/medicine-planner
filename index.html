@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
+ <button id="googleSignIn">
+  Sign in with Google
+</button>
+
+<button id="googleSignOut" hidden>
+  Sign out
+</button>
+
+<p id="loginStatus">Not signed in</p>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17324d"><meta name="description" content="Editable medicine schedule and reminder app">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
@@ -47,7 +56,53 @@ footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;ma
 @media(max-width:650px){.navinner{padding:7px 10px}.navbtn{padding:9px 11px;font-size:12px}.app-nav{top:0}.app-page.active{min-height:55vh}}
 </style>
 </head>
-<body>
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCuPCnGTGwtP7BQ844dUEPRULfPpJi7PTI",
+  authDomain: "medicine-planner-family.firebaseapp.com",
+  projectId: "medicine-planner-family",
+  storageBucket: "medicine-planner-family.firebasestorage.app",
+  messagingSenderId: "704648252941",
+  appId: "1:704648252941:web:9dd3cef690d66dd1d04f44",
+  measurementId: "G-1CYQ2G6JP1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+document.getElementById("googleSignIn").onclick = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    alert("Login failed: " + error.message);
+  }
+};
+
+document.getElementById("googleSignOut").onclick = async () => {
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, user => {
+  document.getElementById("loginStatus").textContent =
+    user ? `Signed in: ${user.email} | UID: ${user.uid}` : "Not signed in";
+
+  document.getElementById("googleSignIn").hidden = !!user;
+  document.getElementById("googleSignOut").hidden = !user;
+});
+</script>
+ <body>
 <header><div class="wrap"><h1>My Medicine Planner</h1><p>Edit medicines, doses, schedules and reminders</p></div></header>
 <nav class="app-nav" aria-label="Main sections"><div class="navinner">
 <button class="navbtn active" data-target="reminders">Reminders</button>
