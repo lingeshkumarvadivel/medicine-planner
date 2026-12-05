@@ -1,72 +1,61 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
+ <button id="googleSignIn">
+  Sign in with Google
+</button>
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
+<button id="googleSignOut" hidden>
+  Sign out
+</button>
 
-    <meta name="theme-color" content="#17324d">
+<p id="loginStatus">Not signed in</p>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17324d"><meta name="description" content="Editable medicine schedule and reminder app">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>My Medicine Planner</title>
+<style>
+:root{--navy:#17324d;--blue:#246b8f;--bg:#f2f5f9;--line:#dbe3eb;--muted:#64748b;--red:#a93226;--green:#18794e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2937;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(130deg,#17324d,#246b8f);color:#fff;padding:22px 16px}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}h1{font-size:28px;margin:0}header p{margin:5px 0 0;color:#e4edf5}
+main{padding:16px 0 40px}.warning{background:#fff8e8;border:1px solid #efd89c;color:#674d0b;border-radius:13px;padding:12px 14px;margin-bottom:14px}
+.panel,.med{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #17324d08}
+h2{font-size:18px;color:var(--navy);margin:0 0 10px}.muted{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:18px 0 10px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;color:#1d2937;width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+button,.btn{border:0;border-radius:10px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--navy);color:#fff}.secondary{background:#e8eef4;color:var(--navy)}.danger{background:#fff0ef;color:var(--red)}.small{padding:7px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.times,.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.field.full{grid-column:1/-1}.field textarea{min-height:65px}
+.medhead{display:flex;justify-content:space-between;gap:10px}.med h3{font-size:16px;color:var(--navy);margin:0}.detail{font-size:13px;color:var(--muted);margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#edf3f7;color:#36566e}
+.doses{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}.dose{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13px}
+.medfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #edf1f5;padding-top:9px}
+.stat{font-size:13px;color:var(--muted)}.hidden{display:none!important}
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100% - 24px));max-height:90vh;box-shadow:0 15px 60px #0f172a55}
+dialog::backdrop{background:#0f172a88}.modalhead{padding:16px 18px;background:#f7f9fb;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modalbody{padding:16px 18px;overflow:auto}.modalfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.daychecks{display:flex;gap:10px;flex-wrap:wrap}.daychecks label,.inlinecheck{display:flex;align-items:center;gap:5px;font-size:13px}
+.listgroup{margin:10px 0}.listgroup h3{font-size:15px;color:var(--navy)}.checkrow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+footer{padding:0 14px 25px;color:var(--muted);font-size:12px;max-width:1050px;margin:auto}
+@media(max-width:650px){.times,.formgrid{grid-template-columns:1fr 1fr}.medhead{display:block}.medhead .tag{display:inline-block;margin-top:6px}}
+@media(max-width:420px){.times,.formgrid{grid-template-columns:1fr}}
 
-    <meta name="description"
-          content="Editable medicine schedule and reminder app">
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.metric{background:#f4f7fa;border:1px solid var(--line);border-radius:11px;padding:12px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:12px;color:var(--muted)}
+.historytable{width:100%;border-collapse:collapse;font-size:13px}.historytable th,.historytable td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.historytable th{color:var(--muted);font-size:12px}.statuspill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.taken{background:#e5f5ec;color:#17633d}.missed{background:#fff0ef;color:#a93226}.skipped{background:#fff6df;color:#805900}.historyscroll{overflow-x:auto}.lowstock{color:#a93226;font-weight:700}.stockgood{color:#18794e;font-weight:700}.stockactions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stockactions button{min-width:38px}@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}.historytable{min-width:560px}}
 
-    <link rel="manifest" href="manifest.webmanifest">
-
-    <link rel="icon" href="icon.svg">
-
-    <title>My Medicine Planner</title>
-
-    <style>
-        :root {
-            --navy: #17324d;
-            --blue: #246b8f;
-            --bg: #f2f5f9;
-            --line: #dbe3eb;
-            --muted: #64748b;
-            --red: #a93226;
-            --green: #18794e;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: #1d2937;
-            font: 15px/1.45 system-ui, sans-serif;
-        }
-
-        /* Google login section */
-        .authbar {
-            background: #ffffff;
-            border-bottom: 1px solid var(--line);
-            padding: 12px 14px;
-        }
-
-        .authbar-inner {
-            max-width: 1050px;
-            margin: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        #loginStatus {
-            font-size: 13px;
-            color: var(--muted);
-            margin: 0;
-            overflow-wrap: anywhere;
-        }
-
-        /* Keep ALL your remaining original CSS here */
-    </style>
-
+.app-nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #17324d0a}
+.navinner{max-width:1050px;margin:auto;padding:8px 14px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
+.navbtn{white-space:nowrap;background:#edf3f7;color:var(--navy);padding:9px 13px;border-radius:9px;font-size:13px}
+.navbtn.active{background:var(--navy);color:#fff}
+.app-page{display:none}.app-page.active{display:block}
+.page-heading{margin:3px 0 12px;color:var(--navy);font-size:21px}
+@media(max-width:650px){.navinner{padding:7px 10px}.navbtn{padding:9px 11px;font-size:12px}.app-nav{top:0}.app-page.active{min-height:55vh}}
+</style>
+</head>
 <script type="module">
 import { initializeApp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -80,7 +69,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCuPCnGTGwtP7BQ844dUEPRULfPpJi7PTI",
+    apiKey: "AIzaSyCuPCnGTGwtP7BQ844dUEPRULfPpJi7PTI",
   authDomain: "medicine-planner-family.firebaseapp.com",
   projectId: "medicine-planner-family",
   storageBucket: "medicine-planner-family.firebasestorage.app",
